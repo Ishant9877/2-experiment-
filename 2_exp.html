@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Experiment 2 (Simple)</title>
+
+<!-- React CDN -->
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+<style>
+body{
+  margin:0;
+  padding-top:60px;
+  font-family:Arial;
+  background:#f1f5f9;
+}
+
+/* Navbar */
+.navbar{
+  position:fixed;
+  top:0;
+  width:100%;
+  height:55px;
+  background:#111827;
+  color:white;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 20px;
+}
+
+.navbar a{
+  color:white;
+  margin-left:15px;
+  cursor:pointer;
+  text-decoration:none;
+}
+
+/* Sections */
+.section{
+  display:none;
+  padding:30px;
+}
+.section.active{
+  display:block;
+}
+
+/* Card */
+.card{
+  width:400px;
+  margin:auto;
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.1);
+}
+
+textarea{
+  width:100%;
+  height:120px;
+  padding:10px;
+}
+
+.progress{
+  height:8px;
+  background:#ddd;
+  border-radius:10px;
+}
+.fill{
+  height:100%;
+  background:#6366f1;
+}
+
+/* Products */
+.container{
+  max-width:700px;
+  margin:auto;
+}
+.products{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+}
+.product{
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  text-align:center;
+}
+
+/* SVG */
+svg{
+  display:block;
+  margin:auto;
+  background:white;
+  border:2px dashed #9ca3af;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <b>Experiment 2</b>
+  <div>
+    <a onclick="show('e1')">2.1</a>
+    <a onclick="show('e2')">2.2</a>
+    <a onclick="show('e3')">2.3</a>
+  </div>
+</div>
+
+<!-- EXP 2.1 -->
+<div id="e1" class="section active">
+  <div id="root"></div>
+</div>
+
+<!-- EXP 2.2 -->
+<div id="e2" class="section">
+  <div class="container">
+    <h2>Product Filter</h2>
+    <select id="filter">
+      <option value="all">All</option>
+      <option value="electronics">Electronics</option>
+      <option value="clothing">Clothing</option>
+    </select>
+
+    <div class="products">
+      <div class="product" data-cat="electronics">Headphones</div>
+      <div class="product" data-cat="clothing">T-Shirt</div>
+      <div class="product" data-cat="electronics">Speaker</div>
+      <div class="product" data-cat="clothing">Jeans</div>
+    </div>
+  </div>
+</div>
+
+<!-- EXP 2.3 -->
+<div id="e3" class="section">
+  <h2 style="text-align:center">SVG Drawing</h2>
+  <svg id="svg" width="700" height="350"></svg>
+</div>
+
+<!-- NAV JS -->
+<script>
+function show(id){
+  document.querySelectorAll(".section")
+    .forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+</script>
+
+<!-- EXP 2.1 React -->
+<script type="text/babel">
+function Counter(){
+  const [text,setText] = React.useState("");
+  const limit = 150;
+  const count = text.trim().split(/\s+/).filter(w=>w).length;
+  const width = Math.min((count/limit)*100,100);
+
+  return(
+    <div className="card">
+      <h3>Word Counter</h3>
+      <textarea onChange={e=>setText(e.target.value)}></textarea>
+      <p>{count} / {limit} words</p>
+      <div className="progress">
+        <div className="fill" style={{width:width+"%"}}></div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Counter/>);
+</script>
+
+<!-- EXP 2.2 JS -->
+<script>
+const filter = document.getElementById("filter");
+const products = document.querySelectorAll(".product");
+
+filter.onchange = () => {
+  products.forEach(p=>{
+    p.style.display =
+      filter.value==="all" || p.dataset.cat===filter.value
+      ? "block" : "none";
+  });
+};
+</script>
+
+<!-- EXP 2.3 SVG -->
+<script>
+const svg = document.getElementById("svg");
+let draw=false,startX,startY,rect;
+
+svg.onmousedown = e =>{
+  draw=true;
+  startX=e.offsetX;
+  startY=e.offsetY;
+  rect=document.createElementNS("http://www.w3.org/2000/svg","rect");
+  rect.setAttribute("x",startX);
+  rect.setAttribute("y",startY);
+  rect.setAttribute("fill","rgba(99,102,241,0.3)");
+  rect.setAttribute("stroke","#4338ca");
+  svg.appendChild(rect);
+};
+
+svg.onmousemove = e =>{
+  if(!draw) return;
+  rect.setAttribute("width",Math.abs(e.offsetX-startX));
+  rect.setAttribute("height",Math.abs(e.offsetY-startY));
+  rect.setAttribute("x",Math.min(startX,e.offsetX));
+  rect.setAttribute("y",Math.min(startY,e.offsetY));
+};
+
+svg.onmouseup = ()=> draw=false;
+</script>
+
+</body>
+</html>
